@@ -1,0 +1,41 @@
+{
+  "expo": {
+    "name": "MyWay",
+    "slug": "MyWay",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./src/assets/LogoMyWay.png",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "image": "./src/assets/LogoMyWay.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#FBFAFF"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.luigibarros.myway",
+      "buildNumber": "1"
+    },
+    "android": {
+      "package": "com.luigibarros.myway",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "backgroundColor": "#FBFAFF",
+        "foregroundImage": "./src/assets/LogoMyWay.png",
+        "monochromeImage": "./src/assets/LogoMyWay.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./src/assets/LogoMyWay.png"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "99f0bc23-1966-4f7f-9205-d0284e3075b0"
+      }
+    },
+    "plugins": [
+      "@react-native-community/datetimepicker"
+    ]
+  }
+}
