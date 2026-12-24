@@ -23,6 +23,18 @@ export const styles = StyleSheet.create({
     flexDirection: "row",
     gap: 12,
   },
+  emailConsent: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    paddingVertical: 8,
+  },
+  emailConsentText: {
+    flex: 1,
+    color: Theme.text,
+    fontSize: 14,
+    lineHeight: 20,
+  },
   saveButton: {
     height: 55,
     flexDirection: "row",

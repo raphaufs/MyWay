@@ -14,6 +14,7 @@ import type {
 
 import { Theme } from "@/common";
 import { useRemoteData } from "@/core/context/remoteData.context";
+import { isValidEmail } from "@/core/utils/email";
 import {
   createPatient,
   updatePatient,
@@ -84,6 +85,7 @@ export default function PatientRegistration() {
   const [cpf, setCpf] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
+  const [emailNotificationsOptIn, setEmailNotificationsOptIn] = useState(false);
   const [address, setAddress] = useState("");
   const [addressNumber, setAddressNumber] = useState("");
   const [zipCode, setZipCode] = useState("");
@@ -116,6 +118,7 @@ export default function PatientRegistration() {
     setCpf(formatCpf(patient.cpf ?? ""));
     setPhone(formatPhone(patient.phone ?? ""));
     setEmail(patient.email ?? "");
+    setEmailNotificationsOptIn(patient.emailNotificationsOptIn ?? false);
     setAddress(patient.address ?? "");
     setAddressNumber(patient.addressNumber ?? "");
     setZipCode(formatZipCode(patient.zipCode ?? ""));
@@ -155,6 +158,20 @@ export default function PatientRegistration() {
   };
 
   const savePatient = async () => {
+    const trimmedEmail = email.trim();
+    if (emailNotificationsOptIn && !trimmedEmail) {
+      Alert.alert(
+        "E-mail obrigatório",
+        "Informe um e-mail para receber confirmações e lembretes.",
+      );
+      return;
+    }
+
+    if (trimmedEmail && !isValidEmail(trimmedEmail)) {
+      Alert.alert("E-mail inválido", "Informe um endereço de e-mail válido.");
+      return;
+    }
+
     if (
       !name.trim() ||
       onlyDigits(birthDate, 8).length !== 8 ||
@@ -186,7 +203,8 @@ export default function PatientRegistration() {
       dataNascimento: `${year}-${month}-${day}T12:00:00-03:00`,
       cpf: onlyDigits(cpf, 11),
       telefone: onlyDigits(phone, 11),
-      email: email.trim() || undefined,
+      email: trimmedEmail || undefined,
+      emailNotificationsOptIn,
       endereco: address.trim(),
       numero: addressNumber.trim(),
       cep: onlyDigits(zipCode, 8),
@@ -275,12 +293,28 @@ export default function PatientRegistration() {
           <RegistrationField
             autoCapitalize="none"
             keyboardType="email-address"
-            label="E-mail"
+            label={emailNotificationsOptIn ? "E-mail*" : "E-mail"}
             onChangeText={setEmail}
             placeholder="exemplo@gmail.com"
             value={email}
           />
         </View>
+
+        <Pressable
+          accessibilityRole="checkbox"
+          accessibilityState={{ checked: emailNotificationsOptIn }}
+          onPress={() => setEmailNotificationsOptIn((current) => !current)}
+          style={styles.emailConsent}
+        >
+          <Ionicons
+            color={emailNotificationsOptIn ? Theme.primary : Theme.lightText}
+            name={emailNotificationsOptIn ? "checkbox" : "square-outline"}
+            size={22}
+          />
+          <Text style={styles.emailConsentText}>
+            Receber confirmações e lembretes de consultas por e-mail
+          </Text>
+        </Pressable>
 
         <Text style={styles.sectionTitle}>Endereço</Text>
         <RegistrationField

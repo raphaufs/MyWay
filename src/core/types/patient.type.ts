@@ -6,6 +6,7 @@ export type Patient = {
   cpf: string;
   phone: string;
   email?: string;
+  emailNotificationsOptIn?: boolean;
   birthDate?: string;
   address?: string;
   addressNumber?: string;

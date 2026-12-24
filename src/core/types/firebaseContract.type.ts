@@ -9,6 +9,7 @@ export type PacienteDocument = {
   dataNascimento?: IsoDateTime | null;
   dataRegistro?: IsoDateTime | null;
   email?: string | null;
+  emailNotificationsOptIn?: boolean | null;
   endereco?: string | null;
   estado?: string | null;
   fotoUrl?: string | null;

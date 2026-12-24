@@ -18,6 +18,7 @@ export const mapPacienteDocument = (document: PacienteDocument): Patient => ({
   cpf: document.cpf ?? "",
   phone: document.telefone?.replace(/\D/g, "") ?? "",
   email: document.email?.trim() || undefined,
+  emailNotificationsOptIn: document.emailNotificationsOptIn ?? false,
   birthDate: document.dataNascimento?.slice(0, 10),
   avatar: document.fotoUrl ? { uri: document.fotoUrl } : undefined,
   journeyId: document.jornadaID ? documentId(document.jornadaID) : undefined,

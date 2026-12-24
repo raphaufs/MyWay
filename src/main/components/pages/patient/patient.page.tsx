@@ -1,5 +1,13 @@
-import { useCallback, useState } from "react";
-import { Modal, Pressable, ScrollView, Text, View } from "react-native";
+import { useCallback, useEffect, useState } from "react";
+import {
+  Alert,
+  Modal,
+  Pressable,
+  ScrollView,
+  Switch,
+  Text,
+  View,
+} from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect } from "@react-navigation/native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
@@ -7,6 +15,8 @@ import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { Theme } from "@/common";
 import type { JourneyStep } from "@/core/types";
 import { useRemoteData } from "@/core/context/remoteData.context";
+import { isValidEmail } from "@/core/utils/email";
+import { updatePatient } from "@/core/repositories/patient.repository";
 import { PatientInfoRow } from "@/main/components/molecules";
 import {
   PatientJourneyTimeline,
@@ -49,18 +59,24 @@ const formatPhone = (phone: string) => {
 };
 
 export default function Patient({ navigation, route }: PatientProps) {
-  const { journeys, patients } = useRemoteData();
+  const { journeys, patients, reload } = useRemoteData();
   const [, setRefreshVersion] = useState(0);
   const [menuVisible, setMenuVisible] = useState(false);
+  const [emailNotificationsOptIn, setEmailNotificationsOptIn] = useState(false);
+  const [savingEmailPreference, setSavingEmailPreference] = useState(false);
+
+  const patient = patients.find(({ id }) => id === route.params.patientId);
+  const journey = journeys.find(({ patientId }) => patientId === route.params.patientId);
+
+  useEffect(() => {
+    setEmailNotificationsOptIn(patient?.emailNotificationsOptIn ?? false);
+  }, [patient?.emailNotificationsOptIn, patient?.id]);
 
   useFocusEffect(
     useCallback(() => {
       setRefreshVersion((current) => current + 1);
     }, []),
   );
-
-  const patient = patients.find(({ id }) => id === route.params.patientId);
-  const journey = journeys.find(({ patientId }) => patientId === route.params.patientId);
 
   const openJourneyStep = (step: JourneyStep) => {
     navigation.navigate("DetalhesJornada", {
@@ -75,6 +91,32 @@ export default function Patient({ navigation, route }: PatientProps) {
       mode: "edit",
       patientId: route.params.patientId,
     });
+  };
+
+  const updateEmailPreference = async (enabled: boolean) => {
+    if (!patient || savingEmailPreference) return;
+
+    if (enabled && !isValidEmail(patient.email?.trim() ?? "")) {
+      Alert.alert(
+        "E-mail inválido",
+        "Atualize o e-mail do paciente antes de ativar as notificações.",
+      );
+      return;
+    }
+
+    setSavingEmailPreference(true);
+    try {
+      await updatePatient(patient.id, { emailNotificationsOptIn: enabled });
+      setEmailNotificationsOptIn(enabled);
+      await reload();
+    } catch (caught) {
+      Alert.alert(
+        "Não foi possível atualizar",
+        caught instanceof Error ? caught.message : "Tente novamente.",
+      );
+    } finally {
+      setSavingEmailPreference(false);
+    }
   };
 
   if (!patient) {
@@ -139,6 +181,25 @@ export default function Patient({ navigation, route }: PatientProps) {
             value={formatPhone(patient.phone)}
           />
         </View>
+
+        {patient.email?.trim() && (
+          <View style={styles.emailNotifications}>
+            <View style={styles.emailNotificationsCopy}>
+              <Text style={styles.emailNotificationsTitle}>
+                Notificações por e-mail
+              </Text>
+              <Text style={styles.emailNotificationsDescription}>
+                Receber confirmações e lembretes de consultas
+              </Text>
+            </View>
+            <Switch
+              accessibilityLabel="Receber notificações por e-mail"
+              disabled={savingEmailPreference}
+              onValueChange={(enabled) => void updateEmailPreference(enabled)}
+              value={emailNotificationsOptIn}
+            />
+          </View>
+        )}
 
         <View style={styles.journey}>
           {journey ? (

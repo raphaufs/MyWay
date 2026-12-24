@@ -20,6 +20,36 @@ export const styles = StyleSheet.create({
     paddingHorizontal: 16,
   },
 
+  emailNotifications: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 12,
+    marginHorizontal: 18,
+    marginTop: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    borderRadius: 12,
+    backgroundColor: Theme.searchBackground,
+  },
+
+  emailNotificationsCopy: {
+    flex: 1,
+    gap: 4,
+  },
+
+  emailNotificationsTitle: {
+    color: Theme.text,
+    fontSize: 15,
+    fontWeight: "600",
+  },
+
+  emailNotificationsDescription: {
+    color: Theme.text,
+    fontSize: 13,
+    lineHeight: 18,
+  },
+
   journey: {
     marginTop: 24,
     paddingHorizontal: 18,
